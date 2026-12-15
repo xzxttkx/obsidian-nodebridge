@@ -47,18 +47,6 @@
 - 图谱交互使用本机 Obsidian 1.14.5 的内部渲染字段，未来更新可能需要适配。不兼容结构会禁用按钮。
 - 全部在本地运行，不使用网络服务，不添加运行时依赖。
 
-## 开发
-
-本插件采用 monorepo 结构，源码位于 `plugins/my-second-plugin/src`，多个插件共用根目录依赖，无需各自复制 node_modules。
-
-- npm.cmd run dev:second：监听、构建并同步第二个插件。
-- npm.cmd run typecheck --workspace=my-second-plugin：检查类型。
-- npm.cmd run build --workspace=my-second-plugin：检查类型、构建并同步到配置的测试库。
-
-main.ts 管理生命周期；graph-adapter.ts 和 graph-interaction.ts 管理图谱交互（含连线长按断开）；link-gesture.ts 管理节点长按菜单与出链连线；link-writer.ts 负责向源笔记追加双链；insert-modal.ts 管理窗口；folder-picker.ts 管理位置选择；note-location.ts 校验路径并创建目录；connection-editor.ts 取消链接、断开连接及处理失败恢复；note-creator.ts 创建笔记；settings.ts 管理默认位置。
-
-安装只需要 main.js、manifest.json 和 styles.css。升级时覆盖这三个文件，保留 data.json。
-
 ## 验证记录
 
 1.3.0 的类型检查与生产构建通过。14 项原有核心检查、24 项保存与断链检查、9 项弹窗交互检查通过，覆盖根目录、已有/新建文件夹、保留/断开双向链接、重名、并发编辑及失败恢复。长按出链与长按连线断开功能通过类型检查与生产构建，并在 Obsidian 1.14.5 中用真实鼠标事件验证：节点长按菜单、紫点高亮、细线跟随、点击目标写入双链且不打开目标笔记；连线长按菜单、双链转普通文字、连接从图谱消失；快速点击仍正常打开创建节点窗口。这些自动化检查使用模拟 Obsidian API，实际应用中的安装与操作结果另记于交付说明。
