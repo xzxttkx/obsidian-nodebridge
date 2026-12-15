@@ -49,7 +49,7 @@
 
 ## 开发
 
-共享目录：F:\Codex\shared\obsidian-plugin-dev。源码：plugins/my-second-plugin/src。两个插件共用根目录依赖，无需复制 node_modules。
+本插件采用 monorepo 结构，源码位于 `plugins/my-second-plugin/src`，多个插件共用根目录依赖，无需各自复制 node_modules。
 
 - npm.cmd run dev:second：监听、构建并同步第二个插件。
 - npm.cmd run typecheck --workspace=my-second-plugin：检查类型。
