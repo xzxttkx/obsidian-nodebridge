@@ -1,31 +1,106 @@
 # NodeBridge
 
-版本 1.3.0。在 Obsidian 桌面版的原生关系图谱中，点击两篇现有 Markdown 笔记之间的连线，创建连接两端的新笔记；也可以长按节点直接创建出链，或在插入模式下长按连线断开彼此的连接。
+NodeBridge is a desktop-only Obsidian plugin. In the native graph view, click the edge between two existing Markdown notes to create a new note connecting both. You can also long-press a node to create an outgoing link, or long-press an edge in insertion mode to disconnect two notes.
+
+## Installation
+
+### From the community directory
+
+Once the plugin is published, open **Settings → Community plugins → Browse**, search for "NodeBridge", then install and enable it.
+
+### Manual install
+
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub release](https://github.com/xzxttkx/obsidian-nodebridge/releases).
+2. Create the folder `<your vault>/.obsidian/plugins/nodebridge/` and copy the three files into it.
+3. In Obsidian, open **Settings → Community plugins**, turn off restricted mode if needed, and enable **NodeBridge**.
+
+## Usage
+
+1. Enable **NodeBridge**, then open the graph view or a local graph.
+2. Click "Insert: off" at the bottom-left of the graph to turn on insertion mode.
+3. Click the middle of an edge, enter a name for the new note and optional content.
+4. In the "Save to" dropdown, choose the vault root, an existing folder, or "New folder…". New folder paths are created level by level, for example `study/graph-notes`.
+5. Choose whether to turn on "Remove original connection", then click "Create". A new `.md` file appears and the plugin remembers the save location.
+
+You can also run the command "Toggle graph insert mode" from the command palette. When insertion mode is off, the graph behaves exactly like the native graph. Duplicate names are numbered automatically; existing files are never overwritten.
+
+## Long-press to create an outgoing link
+
+No insertion mode needed. Long-press any node for about 0.5 seconds without moving, then choose "Create outgoing link":
+
+1. The source node gets a purple highlight and a thin line follows your cursor.
+2. Move to another note node and click when the cursor changes to a hand. An `[[target]]` link is appended to the source note.
+3. Click empty space, the source node itself, or press Esc to cancel.
+4. If the two notes are already linked, you are notified and nothing is written twice.
+
+This writes a one-way link: only the source note is modified.
+
+## Long-press an edge to disconnect
+
+Turn on insertion mode, long-press an edge for about 0.5 seconds, then choose "Disconnect":
+
+1. The mutual links in both notes turn into plain text, and the edge disappears from the graph.
+2. The link text is kept, for example `[[7]]` becomes `7`. Everything else stays unchanged.
+3. Links inside YAML properties, or formats that cannot be safely removed, are reported and left untouched.
+4. A quick click on an edge still opens the new-note dialog; the two gestures do not interfere.
+
+## Remove original connection
+
+- Off (default): the new note C links to A and B while the original A–B link stays, forming a triangle.
+- On: the links from A to B and B to A become plain text, while C links to both, forming A–C–B. The original notes and their other content are preserved.
+- Regular wiki links, aliases, heading/block links, inline Markdown links, reference-style links recognized by the cache, and embeds are supported. Targets are resolved the same way Obsidian resolves them, so same-name notes are not edited by mistake.
+- If the two notes also link to each other inside YAML properties, the plugin stops and asks you to handle the property links manually.
+- Link positions are verified before editing, and concurrent edits are detected while writing. Failures roll back; if other edits happened at the same time and a safe rollback is impossible, the files needing review are listed instead of overwriting your work.
+
+## Compatibility
+
+- Node positions are arranged by Obsidian; the new node is not guaranteed to sit at the geometric midpoint. Graph filters may also hide new nodes.
+- Only edges whose two endpoints are existing Markdown notes are supported. Tags, attachments, and unresolved notes are excluded.
+- The graph interaction uses internal rendering fields of Obsidian 1.14.5 and may need adaptation after app updates.
+- Everything runs locally. There are no network requests and no runtime dependencies.
+
+---
+
+# 中文说明
+
+NodeBridge 是仅桌面端的 Obsidian 插件。在原生关系图谱中，点击两篇现有 Markdown 笔记之间的连线，可以创建连接两端的新笔记；也可以长按节点直接创建出链，或在插入模式下长按连线断开彼此的连接。
+
+## 安装
+
+### 社区目录安装
+
+插件正式发布后，打开 **设置 → 第三方插件 → 浏览**，搜索「NodeBridge」，安装并启用即可。
+
+### 手动安装
+
+1. 从 [GitHub 最新发布页](https://github.com/xzxttkx/obsidian-nodebridge/releases) 下载 `main.js`、`manifest.json`、`styles.css`。
+2. 在笔记库中创建 `<你的库>/.obsidian/plugins/nodebridge/` 文件夹，把三个文件复制进去。
+3. 打开 Obsidian，在 **设置 → 第三方插件** 中关闭安全模式（如需要），并启用 **NodeBridge**。
 
 ## 使用
 
-1. 启用“NodeBridge”，打开关系图谱或局部关系图。
-2. 点击图谱左下角的“插入节点：关”，开启插入模式。
+1. 启用 **NodeBridge**，打开关系图谱或局部关系图。
+2. 点击图谱左下角的「插入节点：关」，开启插入模式。
 3. 点击连线中部，填写新节点名称和可选内容。
-4. 在“保存到”下拉框选择笔记库根目录、已有文件夹，或“＋ 新建文件夹…”。选择新建时填写库内路径，支持逐层创建，例如 学习/图谱笔记。
-5. 决定是否开启“断开原连接”，再点击“创建节点”。创建成功后，文件列表中会出现新的 .md 文件，插件会记住本次保存位置。
+4. 在「保存到」下拉框选择笔记库根目录、已有文件夹，或「＋ 新建文件夹…」。选择新建时填写库内路径，支持逐层创建，例如 `study/graph-notes`。
+5. 决定是否开启「断开原连接」，再点击「创建节点」。创建成功后，文件列表中会出现新的 `.md` 文件，插件会记住本次保存位置。
 
-也可以在命令面板运行“切换图谱插入节点模式”。关闭模式后使用原生图谱操作。根目录表示与库内其他顶层笔记并列，不需要额外的保存文件夹。已删除的默认目录会在下次打开窗口时回到根目录；重名笔记自动编号，不覆盖已有文件。
+也可以在命令面板运行「切换图谱插入节点模式」。关闭模式后图谱恢复原生操作。重名笔记自动编号，不覆盖已有文件。
 
 ## 长按创建出链
 
-无需开启插入模式，在任意节点上按住约 0.5 秒（期间不移动），弹出菜单后选择“创建出链”：
+无需开启插入模式，在任意节点上按住约 0.5 秒（期间不移动），弹出菜单后选择「创建出链」：
 
 1. 源节点上出现紫色高亮圆点，一条浅色细线跟随鼠标延伸。
 2. 移动到另一个笔记节点，鼠标指针变为手型时点击，即在源笔记末尾追加指向目标笔记的双链。
 3. 点击空白处、源节点自身，或按 Esc 取消。
 4. 两篇笔记之间已经存在链接时会提示，不会重复写入。
 
-该功能写入的是单向出链：只在源笔记中追加 `[[目标]]`，不修改目标笔记。
+该功能写入的是单向出链：只修改源笔记。
 
 ## 长按连线断开连接
 
-先开启插入模式，在任意连线上按住约 0.5 秒（期间不移动），弹出菜单后选择“断开连接”：
+先开启插入模式，在任意连线上按住约 0.5 秒（期间不移动），弹出菜单后选择「断开连接」：
 
 1. 两篇笔记正文中互相指向对方的双链会转为普通文字，连接随即从图谱消失。
 2. 链接的显示文字保留，例如 `[[7]]` 转为 `7`，笔记的其他内容不变。
@@ -42,11 +117,7 @@
 
 ## 显示与兼容性
 
-- 链式关系描述的是连接结构。节点位置由 Obsidian 自动排列，不保证画面上严格排成直线或处于几何中点。图谱筛选也可能隐藏新节点。
+- 节点位置由 Obsidian 自动排列，不保证新节点在几何中点。图谱筛选也可能隐藏新节点。
 - 仅支持连线两端都对应已存在 Markdown 笔记；标签、附件和未创建的笔记不参与。
-- 图谱交互使用本机 Obsidian 1.14.5 的内部渲染字段，未来更新可能需要适配。不兼容结构会禁用按钮。
+- 图谱交互使用 Obsidian 1.14.5 的内部渲染字段，未来更新可能需要适配。
 - 全部在本地运行，不使用网络服务，不添加运行时依赖。
-
-## 验证记录
-
-1.3.0 的类型检查与生产构建通过。14 项原有核心检查、24 项保存与断链检查、9 项弹窗交互检查通过，覆盖根目录、已有/新建文件夹、保留/断开双向链接、重名、并发编辑及失败恢复。长按出链与长按连线断开功能通过类型检查与生产构建，并在 Obsidian 1.14.5 中用真实鼠标事件验证：节点长按菜单、紫点高亮、细线跟随、点击目标写入双链且不打开目标笔记；连线长按菜单、双链转普通文字、连接从图谱消失；快速点击仍正常打开创建节点窗口。这些自动化检查使用模拟 Obsidian API，实际应用中的安装与操作结果另记于交付说明。
