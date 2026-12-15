@@ -79,3 +79,25 @@
   color: var(--text-error);
   min-height: 1.5em;
 }
+.nodebridge-link-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  display: none;
+}
+.nodebridge-link-overlay line {
+  stroke: var(--interactive-accent);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.nodebridge-link-overlay circle {
+  fill: var(--graph-node-focused, var(--text-accent));
+  stroke: none;
+}
+.nodebridge-link-targeting > canvas {
+  cursor: pointer;
+}
