@@ -1,5 +1,5 @@
 {
-	"id": "my-second-plugin",
+	"id": "nodebridge",
   "name": "NodeBridge",
 	"version": "1.3.0",
   "minAppVersion": "1.14.5",
