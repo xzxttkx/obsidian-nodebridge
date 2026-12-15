@@ -6,7 +6,7 @@ export function validateFolder(value: string): string {
   const folder = input.replace(/\/$/, '');
   if (input.startsWith('/') || folder.split('/').some(segment =>
     !segment || segment.startsWith('.') || /[. ]$/.test(segment)
-    || /[<>:"|?*\u0000-\u001f]/.test(segment)
+    || /[<>:"|?*]/.test(segment) || [...segment].some(ch => ch.charCodeAt(0) <= 31)
     || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(segment))) {
     throw new Error('请选择笔记库中的文件夹，或填写普通文件夹路径，例如：学习/图谱笔记。');
   }

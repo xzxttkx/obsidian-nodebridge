@@ -1,4 +1,4 @@
-import { App, TFile, parseLinktext } from 'obsidian';
+import { App, parseLinktext } from 'obsidian';
 
 export async function createOutgoingLink(
   app: App,

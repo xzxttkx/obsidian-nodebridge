@@ -94,7 +94,7 @@ export default class GraphInsertPlugin extends Plugin {
       .then(() => new Notice('已断开两篇笔记之间的连接。'))
       .catch(error => {
         const message = error instanceof Error ? error.message : String(error);
-        window.alert(message);
+        new Notice(message);
       });
   }
 

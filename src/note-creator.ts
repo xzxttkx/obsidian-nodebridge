@@ -13,7 +13,8 @@ export function validateTitle(value: string): string {
   const title = value.trim().replace(/\.md$/i, '').trim();
   if (!title) throw new Error('请填写新节点的名称。');
   if (title.length > 120) throw new Error('名称请控制在 120 个字符以内。');
-  if (/[<>:"/\\|?*#^\[\]\u0000-\u001f]/.test(title) || /[. ]$/.test(title)
+  if (/[<>:"/\\|?*#^[\]]/.test(title) || [...title].some(ch => ch.charCodeAt(0) <= 31)
+    || /[. ]$/.test(title)
     || title === '.' || title === '..'
     || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(title)) {
     throw new Error('名称包含文件名不支持的字符，请换一个名称。');

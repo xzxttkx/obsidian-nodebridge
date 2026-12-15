@@ -1,4 +1,4 @@
-import { Component, Menu, View } from 'obsidian';
+import { Component, Menu, Notice, View } from 'obsidian';
 import {
   getNativeGraph,
   pickNode,
@@ -86,7 +86,7 @@ export class LinkGesture extends Component {
     if (this.source) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      this.confirmAt(event);
+      void this.confirmAt(event);
       return;
     }
     const point = this.canvasPoint(event);
@@ -156,7 +156,7 @@ export class LinkGesture extends Component {
   private beginLinking(node: GraphNode): void {
     this.source = node;
     this.pointer = null;
-    this.overlay.style.display = 'block';
+    this.overlay.classList.add('nodebridge-overlay-visible');
     this.startFrame();
   }
 
@@ -177,7 +177,7 @@ export class LinkGesture extends Component {
       await this.writeLink(source.id, target.id);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      this.window.alert(message);
+      new Notice(message);
     }
   }
 
@@ -234,7 +234,7 @@ export class LinkGesture extends Component {
     this.frame = 0;
     this.source = null;
     this.pointer = null;
-    this.overlay.style.display = 'none';
+    this.overlay.classList.remove('nodebridge-overlay-visible');
     this.host.classList.remove('nodebridge-link-targeting');
   }
 }

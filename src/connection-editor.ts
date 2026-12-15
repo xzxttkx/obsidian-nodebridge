@@ -18,7 +18,7 @@ export function getUnlinkedText(reference: ReferenceCache): string {
     const inner = original.slice(offset + 2, -2);
     const separator = inner.indexOf('|');
     const text = reference.displayText ?? (separator < 0 ? inner : inner.slice(separator + 1));
-    return text.replace(/\\\|/g, '|').replace(/[\\\[\]<>*_]/g, '\\$&');
+    return text.replace(/\\\|/g, '|').replace(/[\\[\]<>*_]/g, '\\$&');
   }
   if (original[offset] === '[') {
     let depth = 1;

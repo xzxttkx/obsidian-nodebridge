@@ -101,3 +101,7 @@
 .nodebridge-link-targeting > canvas {
   cursor: pointer;
 }
+.graph-insert-overlay.nodebridge-overlay-visible,
+.nodebridge-link-overlay.nodebridge-overlay-visible {
+  display: block;
+}

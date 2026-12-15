@@ -185,7 +185,7 @@ export class GraphInteraction extends Component {
     const graph = getNativeGraph(this.view);
     const edge = this.pointer && this.edgeAt(this.pointer);
     this.host.toggleClass('graph-insert-hovering', Boolean(edge));
-    this.overlay.style.display = edge ? 'block' : 'none';
+    this.overlay.classList.toggle('nodebridge-overlay-visible', Boolean(edge));
     if (!graph || !edge) return;
     const ratio = this.host.ownerDocument.defaultView?.devicePixelRatio ?? 1;
     const hostRect = this.host.getBoundingClientRect();
@@ -204,7 +204,7 @@ export class GraphInteraction extends Component {
     this.pointer = null;
     if (this.frame) this.host.ownerDocument.defaultView?.cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this.overlay.style.display = 'none';
+    this.overlay.classList.remove('nodebridge-overlay-visible');
     this.host.removeClass('graph-insert-hovering');
   }
 }
