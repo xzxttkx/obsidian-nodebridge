@@ -1,5 +1,6 @@
 import { Component, Menu, View } from 'obsidian';
 import { getNativeGraph, GraphEdge, Point, pickEdge, screenPoint } from './graph-adapter';
+import { t } from './i18n';
 
 const EDGE_LONG_PRESS_MS = 550;
 const EDGE_MOVE_TOLERANCE = 6;
@@ -29,7 +30,7 @@ export class GraphInteraction extends Component {
     this.host = view.containerEl.querySelector<HTMLElement>('.view-content') ?? view.containerEl;
     this.host.addClass('graph-insert-host');
     this.toolbar = this.host.createDiv({ cls: 'graph-insert-toolbar' });
-    this.button = this.toolbar.createEl('button', { text: '插入节点：关', attr: { type: 'button' } });
+    this.button = this.toolbar.createEl('button', { text: t('Insert mode: off', '插入节点：关'), attr: { type: 'button' } });
     this.hint = this.toolbar.createDiv({ cls: 'graph-insert-hint' });
     const document = this.host.ownerDocument;
     this.overlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -76,10 +77,11 @@ export class GraphInteraction extends Component {
     this.enabled = enabled;
     const supported = Boolean(getNativeGraph(this.view));
     this.button.disabled = !supported;
-    this.button.textContent = enabled ? '插入节点：开' : '插入节点：关';
+    this.button.textContent = enabled ? t('Insert mode: on', '插入节点：开') : t('Insert mode: off', '插入节点：关');
     this.button.setAttribute('aria-pressed', String(enabled));
-    this.hint.textContent = !supported ? '当前图谱尚未就绪或版本不兼容。'
-      : enabled ? '点击连线创建笔记；原有链接保留。' : '';
+    this.hint.textContent = !supported ? t('This graph is not ready yet, or its version is not supported.',
+      '当前图谱尚未就绪或版本不兼容。')
+      : enabled ? t('Click an edge to create a note. Existing links are kept.', '点击连线创建笔记；原有链接保留。') : '';
     if (!enabled) {
       this.gesture = null;
       this.clearHover();
@@ -139,7 +141,7 @@ export class GraphInteraction extends Component {
     this.suppressUntil = performance.now() + 700;
     const menu = new Menu();
     menu.addItem(item => {
-      item.setTitle('断开连接').setIcon('unlink').onClick(() => this.disconnect(edge));
+      item.setTitle(t('Disconnect notes', '断开连接')).setIcon('unlink').onClick(() => this.disconnect(edge));
     });
     menu.showAtPosition(point);
   }

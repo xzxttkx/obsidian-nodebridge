@@ -1,4 +1,5 @@
 import { Component, Menu, Notice, View } from 'obsidian';
+import { t } from './i18n';
 import {
   getNativeGraph,
   pickNode,
@@ -139,7 +140,7 @@ export class LinkGesture extends Component {
     this.suppressClickUntil = performance.now() + 700;
     const menu = new Menu();
     menu.addItem(item => {
-      item.setTitle('创建出链').setIcon('link').onClick(() => this.beginLinking(node));
+      item.setTitle(t('Create outgoing link', '创建出链')).setIcon('link').onClick(() => this.beginLinking(node));
     });
     this.cancelNativeDrag();
     menu.showAtPosition(position);

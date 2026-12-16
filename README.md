@@ -2,11 +2,17 @@
 
 NodeBridge is a desktop-only Obsidian plugin. In the native graph view, click the edge between two existing Markdown notes to create a new note connecting both. You can also long-press a node to create an outgoing link, or long-press an edge in insertion mode to disconnect two notes.
 
+![Insert mode is on, the edge under the cursor is highlighted](docs/screenshots/insert-mode.png)
+
+![Create a note between the two endpoints of the edge](docs/screenshots/create-note-dialog.png)
+
+![The new note links back to both sides](docs/screenshots/created-note.png)
+
 ## Installation
 
 ### From the community directory
 
-Once the plugin is published, open **Settings → Community plugins → Browse**, search for "NodeBridge", then install and enable it.
+Open **Settings → Community plugins → Browse**, search for "NodeBridge", then install and enable it. A new release can take a few hours before the directory shows it.
 
 ### Manual install
 
@@ -17,10 +23,10 @@ Once the plugin is published, open **Settings → Community plugins → Browse**
 ## Usage
 
 1. Enable **NodeBridge**, then open the graph view or a local graph.
-2. Click "Insert: off" at the bottom-left of the graph to turn on insertion mode.
+2. Click "Insert mode: off" at the bottom-left of the graph to turn on insertion mode.
 3. Click the middle of an edge, enter a name for the new note and optional content.
-4. In the "Save to" dropdown, choose the vault root, an existing folder, or "New folder…". New folder paths are created level by level, for example `study/graph-notes`.
-5. Choose whether to turn on "Remove original connection", then click "Create". A new `.md` file appears and the plugin remembers the save location.
+4. In the "Save to" dropdown, choose the vault root, an existing folder, or "+ New folder…". New folder paths are created level by level, for example `study/graph-notes`.
+5. Choose whether to turn on "Disconnect original link", then click "Create note". A new `.md` file appears and the plugin remembers the save location.
 
 You can also run the command "Toggle graph insert mode" from the command palette. When insertion mode is off, the graph behaves exactly like the native graph. Duplicate names are numbered automatically; existing files are never overwritten.
 
@@ -37,14 +43,14 @@ This writes a one-way link: only the source note is modified.
 
 ## Long-press an edge to disconnect
 
-Turn on insertion mode, long-press an edge for about 0.5 seconds, then choose "Disconnect":
+Turn on insertion mode, long-press an edge for about 0.5 seconds, then choose "Disconnect notes":
 
 1. The mutual links in both notes turn into plain text, and the edge disappears from the graph.
 2. The link text is kept, for example `[[7]]` becomes `7`. Everything else stays unchanged.
 3. Links inside YAML properties, or formats that cannot be safely removed, are reported and left untouched.
 4. A quick click on an edge still opens the new-note dialog; the two gestures do not interfere.
 
-## Remove original connection
+## Disconnect original link
 
 - Off (default): the new note C links to A and B while the original A–B link stays, forming a triangle.
 - On: the links from A to B and B to A become plain text, while C links to both, forming A–C–B. The original notes and their other content are preserved.
@@ -69,7 +75,7 @@ NodeBridge 是仅桌面端的 Obsidian 插件。在原生关系图谱中，点�
 
 ### 社区目录安装
 
-插件正式发布后，打开 **设置 → 第三方插件 → 浏览**，搜索「NodeBridge」，安装并启用即可。
+插件已在社区目录上架：打开 **设置 → 第三方插件 → 浏览**，搜索「NodeBridge」，安装并启用即可。新版本发布后，目录里可能需要几小时才更新。
 
 ### 手动安装
 

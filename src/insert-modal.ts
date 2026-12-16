@@ -2,6 +2,7 @@ import { App, ButtonComponent, Modal, Notice, Setting, ToggleComponent } from 'o
 import type { GraphEdge } from './graph-adapter';
 import { createBridgeNote } from './note-creator';
 import { FolderPicker } from './folder-picker';
+import { t } from './i18n';
 
 export class InsertNoteModal extends Modal {
   private title = '';
@@ -19,21 +20,27 @@ export class InsertNoteModal extends Modal {
   }
 
   onOpen(): void {
-    this.setTitle('在两个节点之间添加笔记');
+    this.setTitle(t('Add a note between two nodes', '在两个节点之间添加笔记'));
     this.contentEl.addClass('graph-insert-modal');
     const label = (path: string): string => this.app.vault.getFileByPath(path)?.basename ?? path;
     this.contentEl.createEl('p', {
-      text: label(this.edge.source.id) + ' ↔ 新笔记 ↔ ' + label(this.edge.target.id),
+      text: label(this.edge.source.id) + ' ↔ ' + t('New note', '新笔记') + ' ↔ ' + label(this.edge.target.id),
     });
+    const keptText = (): string => t(
+      'Original link kept: A—B and A—new note—B form a triangle. The graph arranges nodes automatically.',
+      '原连接保留：A—B、A—新笔记—B，形成三角关系。节点位置由图谱自动排列。');
+    const removedText = (): string => t(
+      'Original link will be removed: A—new note—B becomes a chain. The graph arranges nodes automatically.',
+      '原连接将断开：A—新笔记—B，形成链式关系。节点位置由图谱自动排列。');
     const explanation = this.contentEl.createEl('p', {
       cls: 'graph-insert-explanation',
-      text: '原连接保留：A—B、A—新笔记—B，形成三角关系。节点位置由图谱自动排列。',
+      text: keptText(),
     });
     let titleInput: HTMLInputElement | undefined;
-    new Setting(this.contentEl).setName('新节点名称').addText(text => {
-      text.setPlaceholder('例如：两者之间的联系').onChange(value => { this.title = value; });
+    new Setting(this.contentEl).setName(t('New note name', '新节点名称')).addText(text => {
+      text.setPlaceholder(t('e.g. How the two connect', '例如：两者之间的联系')).onChange(value => { this.title = value; });
       titleInput = text.inputEl;
-      text.inputEl.setAttribute('aria-label', '新节点名称');
+      text.inputEl.setAttribute('aria-label', t('New note name', '新节点名称'));
       text.inputEl.addEventListener('keydown', event => {
         if (event.key === 'Enter' && !event.isComposing) {
           event.preventDefault();
@@ -41,29 +48,30 @@ export class InsertNoteModal extends Modal {
         }
       });
     });
-    new Setting(this.contentEl).setName('笔记内容（可选）').addTextArea(text => {
-      text.setPlaceholder('写下这个新节点的内容……').onChange(value => { this.body = value; });
+    new Setting(this.contentEl).setName(t('Note content (optional)', '笔记内容（可选）')).addTextArea(text => {
+      text.setPlaceholder(t('Write what this new node is about…', '写下这个新节点的内容……')).onChange(value => { this.body = value; });
       text.inputEl.rows = 5;
-      text.inputEl.setAttribute('aria-label', '笔记内容');
+      text.inputEl.setAttribute('aria-label', t('Note content', '笔记内容'));
     });
     this.location = new FolderPicker(this.app, this.contentEl, this.folder);
-    const connectionSetting = new Setting(this.contentEl).setName('断开原连接')
-      .setDesc('开启后取消两篇原笔记正文中互相指向的链接，保留显示文字，形成 A—新笔记—B。')
+    const connectionSetting = new Setting(this.contentEl)
+      .setName(t('Disconnect original link', '断开原连接'))
+      .setDesc(t('When enabled, the two original notes stop linking to each other',
+        '开启后取消两篇原笔记正文中互相指向的链接') + t(' (display text is kept), so A—new note—B becomes a chain.',
+        '，保留显示文字，形成 A—新笔记—B。'))
       .addToggle(toggle => {
         this.disconnectToggle = toggle.setValue(false).onChange(value => {
           this.disconnectOriginal = value;
-          explanation.textContent = value
-            ? '原连接将断开：A—新笔记—B，形成链式关系。节点位置由图谱自动排列。'
-            : '原连接保留：A—B、A—新笔记—B，形成三角关系。节点位置由图谱自动排列。';
+          explanation.textContent = value ? removedText() : keptText();
         });
-        toggle.toggleEl.setAttribute('aria-label', '断开原连接');
+        toggle.toggleEl.setAttribute('aria-label', t('Disconnect original link', '断开原连接'));
       });
     connectionSetting.settingEl.addClass('graph-insert-connection');
     this.errorEl = this.contentEl.createDiv({ cls: 'graph-insert-error', attr: { role: 'alert' } });
     new Setting(this.contentEl)
-      .addButton(button => button.setButtonText('取消').onClick(() => this.close()))
+      .addButton(button => button.setButtonText(t('Cancel', '取消')).onClick(() => this.close()))
       .addButton(button => {
-        this.createButton = button.setButtonText('创建节点').setCta().onClick(() => this.create());
+        this.createButton = button.setButtonText(t('Create note', '创建节点')).setCta().onClick(() => this.create());
       });
     titleInput?.focus();
   }
@@ -85,11 +93,14 @@ export class InsertNoteModal extends Modal {
           disconnectOriginal: this.disconnectOriginal,
         });
       this.created(selection.folder);
-      new Notice('已创建节点：' + file.basename
-        + (this.disconnectOriginal ? '，已断开原连接。' : '，保留原连接。'));
+      new Notice(t('Created note: ', '已创建节点：') + file.basename
+        + (this.disconnectOriginal
+          ? t(', original link removed.', '，已断开原连接。')
+          : t(', original link kept.', '，保留原连接。')));
       this.close();
     } catch (error) {
-      this.errorEl.textContent = error instanceof Error ? error.message : '创建失败，请重试。';
+      this.errorEl.textContent = error instanceof Error ? error.message
+        : t('Could not create the note. Please try again.', '创建失败，请重试。');
     } finally {
       this.setBusy(false);
     }

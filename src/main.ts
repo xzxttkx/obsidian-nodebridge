@@ -6,6 +6,7 @@ import { GraphEdge } from './graph-adapter';
 import { LinkGesture } from './link-gesture';
 import { createOutgoingLink } from './link-writer';
 import { disconnectNotes } from './connection-editor';
+import { t } from './i18n';
 
 export default class GraphInsertPlugin extends Plugin {
   settings: GraphSettings = { ...DEFAULT_SETTINGS };
@@ -21,7 +22,7 @@ export default class GraphInsertPlugin extends Plugin {
     this.addSettingTab(new GraphSettingTab(this.app, this));
     this.addCommand({
       id: 'toggle-graph-insertion',
-      name: '切换图谱插入节点模式',
+      name: t('Toggle graph insertion mode', '切换图谱插入节点模式'),
       callback: () => this.toggleMode(),
     });
     this.registerEvent(this.app.workspace.on('layout-change', () => this.syncGraphs()));
@@ -86,12 +87,14 @@ export default class GraphInsertPlugin extends Plugin {
     this.enabled = !this.enabled;
     this.syncGraphs();
     for (const interaction of this.interactions.values()) interaction.setEnabled(this.enabled);
-    new Notice(this.enabled ? '插入模式已开启：在关系图谱中点击两个笔记之间的连线。' : '插入模式已关闭。');
+    new Notice(this.enabled
+      ? t('Insertion mode on: click the edge between two notes in the graph.', '插入模式已开启：在关系图谱中点击两个笔记之间的连线。')
+      : t('Insertion mode off.', '插入模式已关闭。'));
   }
 
   private disconnectEdge(edge: GraphEdge): void {
     disconnectNotes(this.app, edge.source.id, edge.target.id)
-      .then(() => new Notice('已断开两篇笔记之间的连接。'))
+      .then(() => new Notice(t('Disconnected the two notes.', '已断开两篇笔记之间的连接。')))
       .catch(error => {
         const message = error instanceof Error ? error.message : String(error);
         new Notice(message);
@@ -104,7 +107,7 @@ export default class GraphInsertPlugin extends Plugin {
       this.modal = null;
     }, folder => {
       this.settings.noteFolder = folder;
-      void this.saveSettings().catch(() => new Notice('节点已创建，但未能记住这次的保存位置。'));
+      void this.saveSettings().catch(() => new Notice(t('Note created, but the save location could not be remembered.', '节点已创建，但未能记住这次的保存位置。')));
     });
     this.modal.open();
   }
